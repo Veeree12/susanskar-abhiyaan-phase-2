@@ -52,19 +52,24 @@
 <script>
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxcsWrZ3A-FmQ5J_lbTV--LjeICvOS4YLEmD169Z_SeCIK6wvIBU9w3xRCY9nZoqOM/exec";
 
-const PHASE2_MONTHS = [
-  "December 2026",
-  "January 2027",
-  "February 2027",
-  "March 2027",
-  "April 2027",
-  "May 2027",
-  "June 2027"
+const PHASE2_DEADLINES = [
+  { name: "December 2026", cutoff: "2027-01-05T23:59:59+05:30" },
+  { name: "January 2027",  cutoff: "2027-02-05T23:59:59+05:30" },
+  { name: "February 2027", cutoff: "2027-03-05T23:59:59+05:30" },
+  { name: "March 2027",    cutoff: "2027-04-05T23:59:59+05:30" },
+  { name: "April 2027",    cutoff: "2027-05-05T23:59:59+05:30" },
+  { name: "May 2027",      cutoff: "2027-06-05T23:59:59+05:30" },
+  { name: "June 2027",     cutoff: "2027-07-05T23:59:59+05:30" }
 ];
 
-// Dynamically render the 7 monthly upload cards
+// Dynamically render only open monthly upload cards (closes midnight after the 5th IST)
 const container = document.getElementById("monthly-cards-container");
-PHASE2_MONTHS.forEach(function(month) {
+const nowMs = Date.now();
+
+PHASE2_DEADLINES.forEach(function(item) {
+  if (nowMs > new Date(item.cutoff).getTime()) return; // Hide expired month
+
+  const month = item.name;
   const card = document.createElement("div");
   card.className = "upload-card";
   card.innerHTML = `
@@ -90,7 +95,6 @@ PHASE2_MONTHS.forEach(function(month) {
   `;
   container.appendChild(card);
 });
-
 const dob = localStorage.getItem("studentDOB");
 const whatsapp = localStorage.getItem("studentWhatsapp");
 const studentName = localStorage.getItem("studentName");
